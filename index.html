@@ -455,8 +455,14 @@ function applyLang(){T=thT(L[st.lang]);
 $('lang').onclick=()=>{const from=L[st.lang].team;st.lang=st.lang==='he'?'fr':'he';
   st.teams.forEach((t,i)=>{if(t.name===from+' '+(i+1))t.name=L[st.lang].team+' '+(i+1)});
   save();applyLang();show(st.view)};
+const TRIALD={hanouka:{q:'כמה נרות מדליקים בלילה הראשון של חנוכה (בלי השמש)?',a1:'2',a2:'1',a3:'8',a4:'9',good:2},
+  pourim:{q:'על שמו של מי מרעישים בקריאת המגילה?',a1:'מרדכי',a2:'המן',a3:'אחשוורוש',a4:'אסתר',good:2},
+  bday:{q:'באיזה חג רחל נולדה?',a1:'פורים',a2:'חנוכה',a3:'',a4:'',good:2}};
+function setTrialDef(th){const t=st.trialQ;if(!t||t.id!=='trial')return;if(!Object.values(TRIALD).some(d=>d.q===t.q))return;Object.assign(t,TRIALD[th]||TRIALD.hanouka)}
+setTrialDef(st.theme);
 const WSUB={hanouka:'חידון יום ההולדת · חנוכה שמח',pourim:'חידון יום ההולדת · פורים שמח',bday:'חידון יום ההולדת · מזל טוב'};
 document.querySelectorAll('.thb').forEach(b=>b.onclick=()=>{const th=b.dataset.th;if(th===st.theme)return;st.theme=th;
+  setTrialDef(th);if(typeof renderSetup==='function')renderSetup();save();
   if(Object.values(WSUB).includes(st.wSub)){st.wSub=WSUB[th];if($('wS'))$('wS').value=st.wSub;if($('wSub'))$('wSub').textContent=st.wSub}save();applyLang();show(st.view);
   if(st.bank&&bankTheme(st.bank)!==th)loadBank('')});
 
