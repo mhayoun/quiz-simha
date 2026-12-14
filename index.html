@@ -392,10 +392,10 @@ nav h1{margin:0;margin-inline-end:auto;font-size:clamp(24px,3vw,40px);line-heigh
   <p class="msg" id="mgMsg" style="margin:10px 0"></p>
   <div><button type="button" class="ctl" id="mgCancel" data-t="close"></button><button type="submit" class="gold" id="mgSend" data-t="mgSend"></button></div>
 </form></div>
-<div class="modal" id="pay"><div class="box wide help">
+<div class="modal" id="pay"><div class="box wide help" style="max-height:92vh;overflow-y:auto">
   <div class="hhead"><h2 data-t="payT"></h2><button type="button" class="ctl" id="payX" aria-label="✕" style="min-width:48px;padding:0">✕</button></div>
   <p data-t="payB" style="margin:8px 0 6px;font-size:1.1em"></p><p class="mnote" data-t="payNote" style="margin:0 0 12px"></p>
-  <div id="ppBtns" style="margin:10px auto;max-width:420px;min-height:50px"></div>
+  <div id="ppBtns" dir="ltr" style="box-sizing:border-box;width:100%;max-width:440px;margin:10px auto;min-height:50px;padding:14px;border-radius:14px;background:#fff;text-align:left"></div>
   <p class="msg" id="payMsg" style="margin:10px 0"></p>
   <div><button type="button" class="ctl" id="payCancel" data-t="close"></button></div>
 </div></div>
