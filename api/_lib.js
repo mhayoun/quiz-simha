@@ -5,7 +5,7 @@ async function ppToken() {
   const auth = Buffer.from(process.env.PAYPAL_CLIENT_ID + ':' + process.env.PAYPAL_SECRET).toString('base64');
   const r = await fetch(base() + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
   const j = await r.json();
-  if (!j.access_token) throw new Error('paypal auth failed');
+  if (!j.access_token) throw new Error('auth: ' + (j.error || r.status) + ' ' + (j.error_description || '') + ' [env=' + (process.env.PAYPAL_ENV || 'sandbox(default)') + ', id=' + !!process.env.PAYPAL_CLIENT_ID + ', secret=' + !!process.env.PAYPAL_SECRET + ']');
   return j.access_token;
 }
 async function pp(path, body) {

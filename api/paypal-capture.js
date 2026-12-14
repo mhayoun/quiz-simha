@@ -9,5 +9,5 @@ module.exports = async (req, res) => {
     if (c.status !== 'COMPLETED' || !cap || cap.status !== 'COMPLETED' || cap.amount.value !== PRICE || cap.amount.currency_code !== CURRENCY)
       return res.status(402).json({ error: 'not paid' });
     res.json(makePass(orderID));
-  } catch (e) { res.status(500).json({ error: 'server' }); }
+  } catch (e) { res.status(500).json({ error: 'server', detail: String(e && e.message || e).slice(0, 300) }); }
 };
