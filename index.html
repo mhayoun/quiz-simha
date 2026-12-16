@@ -902,7 +902,7 @@ function applyN(){const n=st.teams.length,r=document.documentElement.style;r.set
 var PAY_KEY='quiz-simha-pass',FREE_TEAMS=5;
 function passExp(){try{const p=JSON.parse(localStorage.getItem(PAY_KEY)||'null');return p&&p.exp>Date.now()?p.exp:0}catch(e){return 0}}
 function fmtD(ms){return new Date(ms).toLocaleDateString({fr:'fr-FR',en:'en-GB'}[st.lang]||'he-IL')}
-function payUI(){const ex=passExp();[...$('nTeams').options].forEach((o,i)=>{const v=i+2;o.value=String(v);o.textContent=v+(v>FREE_TEAMS&&!ex?' 🔒':'')});$('payInfo').textContent=ex?T.payUntil(fmtD(ex)):T.payFree}
+function payUI(){const ex=passExp();[...$('nTeams').options].forEach((o,i)=>{const v=i+2;o.value=String(v);o.textContent=v+(v>FREE_TEAMS&&!ex?' 🔒':'')});$('payInfo').textContent=ex?T.payUntil(fmtD(ex)):''}
 var ppLoaded=null,payThen=null;
 function loadPP(){if(ppLoaded)return ppLoaded;ppLoaded=fetch('/api/paypal-config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{if(!c.clientId)throw 0;return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(c.clientId)+'&currency=ILS&intent=capture';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})});ppLoaded.catch(()=>{ppLoaded=null});return ppLoaded}
 function openPay(then){payThen=then;$('payMsg').textContent='';$('payMsg').className='msg';$('ppBtns').innerHTML='<p class="mnote">…</p>';$('pay').classList.add('show');
