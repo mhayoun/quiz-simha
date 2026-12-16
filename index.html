@@ -196,6 +196,7 @@ nav h1{margin:0;margin-inline-end:auto;font-size:clamp(24px,3vw,40px);line-heigh
 @media(max-width:900px){.welcome .side{display:none}}
 .fsub{text-align:center;font-size:clamp(22px,2.6vw,34px);font-weight:700;color:var(--soft);margin:0}
 .modal#hp{z-index:9}
+.hbody figure.cards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:16px;margin:4px 0 16px}.hbody figure.cards img{height:170px;width:auto;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}.hbody figure.cards figcaption{flex-basis:100%;text-align:center;font-size:.92em;opacity:.85}
 .hbody ol.quick{background:#fff6d6;border:2px solid #f2c230;border-radius:14px;padding-block:10px;padding-inline:34px 16px;margin:6px 0 14px;color:#1c1530}
 .pvbox{max-height:92vh;overflow:auto;text-align:start}.pvhelp{margin:8px 0 12px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg)}.pvhelp summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}.pvhelp .hbody{max-height:32vh;overflow:auto;font-size:15px}
 .opt-box{border:2px dashed var(--line);border-radius:14px;padding:8px 12px 12px;margin:4px 0 0;min-width:0}
@@ -513,12 +514,14 @@ function loadVids(){return new Promise(res=>{if(!db)return res();try{const r=db.
 /* modal */
 let onYes=null;
 const HELP={he:{t:'❓ איך משחקים',b:`<h3>🎯 עיקרון המשחק</h3><p>לכל שאלה: צופים בסרטון, הקבוצות מרימות שלט <b>א</b> או <b>ב</b>, מסמנים את התשובה של כל קבוצה, ואז חושפים את התשובה הנכונה. תשובה נכונה = נקודות.</p>
-<h3>⚡ הדרך המהירה לשחק (דקה אחת)</h3><ol class="quick">
+<h3>⚡ הדרך המהירה לשחק (דקה אחת)</h3><p>🎉 <b>החידון הגדול לכל שמחה!</b> משחק חידון קבוצתי למסך הגדול שמתאים לכל אירוע משפחתי:</p><ol class="quick">
 <li>בוחרים את <b>סוג השמחה</b>: &#x1F54E; חנוכה, 🎂 יום הולדת או &#x1F3AD; פורים.</li>
-<li>בלשונית <b>„הכנה”</b> בוחרים את <b>מספר הקבוצות</b> וכותבים את <b>שמות הקבוצות</b> (עד 5 קבוצות בחינם; 6–10 קבוצות: 50 ₪ למשך חודש, תשלום חד-פעמי ב-PayPal).</li>
+<li>בלשונית <b>„הכנה”</b> בוחרים את <b>מספר הקבוצות</b> וכותבים את <b>שמותיהן</b> (עד 5 קבוצות בחינם; 6–10 קבוצות: 50 ₪ למשך חודש, תשלום חד-פעמי ב-PayPal).</li>
 <li>בוחרים את <b>מספר התשובות</b> לכל שאלה (2, 3 או 4).</li>
-<li>ב<b>„🕎 שאלות מוכנות לחנוכה”</b> בוחרים <b>רמה</b> (1 קלה – 6 למומחים): 8 שאלות עם איור מוכנות מיד.</li>
+<li>אפשר <b>להכין שאלות</b> ולהעלות <b>תמונות או סרטון</b> הקשור לשאלה.</li>
+<li>אפשר להשתמש ב<b>שלטים</b> כדי לענות (לא חייב).</li>
 <li>לוחצים <b>🕎 מסך פתיחה</b> ← <b>מתחילים!</b> – וזהו, משחקים!</li></ol>
+<figure class="cards"><img src="img/card_aleph.jpg" alt="א"><img src="img/card_beth.jpg" alt="ב"><figcaption>דוגמה לשלטים: מחיאות כפיים מפלסטיק עם מדבקה <b>א</b> / <b>ב</b> – כל קבוצה מרימה את התשובה שלה.</figcaption></figure>
 <h3>🛠️ הכנה (לשונית „הכנה”)</h3><ol>
 <li><b>קבוצות</b>: מספר הקבוצות (2–10), שמות, נקודות לתשובה נכונה וזמן הצבעה.</li>
 <li><b>מסך פתיחה</b>: כותרת, מספר גדול ושורה מתחת. <b>📷</b> טעינת תמונות מהמחשב (שם הקובץ מתחיל בשנה, ‎_cote לתמונות של הצדדים).</li>
@@ -545,12 +548,14 @@ const HELP={he:{t:'❓ איך משחקים',b:`<h3>🎯 עיקרון המשחק<
 <li><b>🔊</b> עוצמת קול / השתקה, <b>⛶</b> מסך מלא, <b>Esc</b> יוצא מהסרטון.</li>
 <li><b>🔄 משחק חדש</b> (בסרגל העליון) מאפס את הניקוד וחוזר לשאלה 1; השאלות נשמרות.</li></ul>
 <h3>💡 טיפים</h3><ul><li>להכין הכול <b>באותו מחשב ובאותו דפדפן</b> של המשחק.</li><li>לעשות סיבוב ניסיון לפני האירוע.</li></ul>`},en:{t:'❓ How to play',b:`<h3>🎯 How it works</h3><p>For each question: watch the video, the teams hold up card <b>A</b> or <b>B</b>, you mark each team’s answer, then you reveal the correct answer. Correct answer = points.</p>
-<h3>⚡ Quick start (1 minute)</h3><ol class="quick">
+<h3>⚡ Quick start (1 minute)</h3><p>🎉 <b>The Big Quiz for every celebration!</b> A team quiz game for the big screen, for every family event:</p><ol class="quick">
 <li>Choose the <b>type of celebration</b>: &#x1F54E; Hanukkah, 🎂 Birthday or &#x1F3AD; Purim.</li>
-<li>In the <b>“Set up”</b> tab, choose the <b>number of teams</b> and type the <b>team names</b> (up to 5 teams: free; 6 to 10 teams: 50 ₪ for 1 month, one-time PayPal payment).</li>
+<li>In the <b>“Set up”</b> tab, choose the <b>number of teams</b> and type their <b>names</b> (up to 5 teams: free; 6 to 10 teams: 50 ₪ for 1 month, one-time PayPal payment).</li>
 <li>Choose the <b>number of answers</b> per question (2, 3 or 4).</li>
-<li>In <b>“🕎 Ready-made Hanukkah questions”</b>, choose a <b>level</b> (1 easy – 6 experts): 8 illustrated questions (in Hebrew), ready right away.</li>
+<li>You can <b>write your own questions</b> and add a <b>photo or video</b> related to the question.</li>
+<li>You can use <b>cards</b> to answer (optional).</li>
 <li>Click <b>🕎 Opening screen</b> → <b>Let’s go!</b> – that’s it, you’re playing!</li></ol>
+<figure class="cards"><img src="img/card_aleph.jpg" alt="א"><img src="img/card_beth.jpg" alt="ב"><figcaption>Example of answer cards: plastic hand clappers with an <b>א</b> / <b>ב</b> sticker – each team holds up its answer.</figcaption></figure>
 <h3>🛠️ Set up (“Set up” tab)</h3><ol>
 <li><b>Teams</b>: number (2 to 10), names, points per correct answer, voting time.</li>
 <li><b>Opening screen</b>: title, big number, subtitle. <b>📷</b> loads photos from the computer (file name starting with the year, “_cote” for the side columns).</li>
@@ -578,12 +583,14 @@ const HELP={he:{t:'❓ איך משחקים',b:`<h3>🎯 עיקרון המשחק<
 <li><b>🔄 New game</b> (top bar) resets the scores and goes back to question 1; the questions are kept.</li></ul>
 <h3>💡 Tips</h3><ul><li>Prepare everything <b>on the same computer and browser</b> as the game.</li><li>Play a practice round before the party.</li></ul>`},
 fr:{t:'❓ Mode d’emploi',b:`<h3>🎯 Le principe</h3><p>Pour chaque question : on regarde le film, les équipes lèvent le carton <b>א</b> ou <b>ב</b>, vous notez la réponse de chaque équipe, puis vous révélez la bonne réponse. Bonne réponse = points.</p>
-<h3>⚡ Pour jouer vite (en 1 minute)</h3><ol class="quick">
+<h3>⚡ Pour jouer vite (en 1 minute)</h3><p>🎉 <b>Le grand quiz pour toutes les fêtes !</b> Un quiz en équipes sur grand écran, pour toutes les fêtes de famille :</p><ol class="quick">
 <li>Choisissez le <b>type de fête</b> : &#x1F54E; Hanouka, 🎂 Anniversaire ou &#x1F3AD; Pourim.</li>
-<li>Dans l’onglet <b>« Préparer »</b>, choisissez le <b>nombre d’équipes</b> et écrivez les <b>noms des équipes</b> (jusqu’à 5 équipes : gratuit ; 6 à 10 équipes : 50 ₪ pour 1 mois, paiement unique PayPal).</li>
+<li>Dans l’onglet <b>« Préparer »</b>, choisissez le <b>nombre d’équipes</b> et écrivez leurs <b>noms</b> (jusqu’à 5 équipes : gratuit ; 6 à 10 équipes : 50 ₪ pour 1 mois, paiement unique PayPal).</li>
 <li>Choisissez le <b>nombre de réponses</b> par question (2, 3 ou 4).</li>
-<li>Dans <b>« 🕎 Questions prêtes pour Hanouka »</b>, choisissez un <b>niveau</b> (1 facile – 6 experts) : 8 questions avec illustration, prêtes tout de suite.</li>
+<li>Vous pouvez <b>préparer vos questions</b> et ajouter une <b>photo ou une vidéo</b> liée à la question.</li>
+<li>Vous pouvez utiliser des <b>cartons</b> pour répondre (facultatif).</li>
 <li>Cliquez sur <b>🕎 Accueil</b> → <b>C’est parti !</b> – et c’est tout, on joue !</li></ol>
+<figure class="cards"><img src="img/card_aleph.jpg" alt="א"><img src="img/card_beth.jpg" alt="ב"><figcaption>Exemple de cartons : des claquettes-mains en plastique avec un autocollant <b>א</b> / <b>ב</b> – chaque équipe lève sa réponse.</figcaption></figure>
 <h3>🛠️ Préparer (onglet « Préparer »)</h3><ol>
 <li><b>Équipes</b> : nombre (2 à 10), noms, points par bonne réponse, temps de vote.</li>
 <li><b>Écran d’ouverture</b> : titre, grand chiffre, ligne du dessous. <b>📷</b> charge les photos depuis l’ordinateur (nom commençant par l’année, « _cote » pour les colonnes).</li>
