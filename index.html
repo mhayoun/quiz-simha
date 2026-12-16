@@ -277,21 +277,25 @@ nav h1.logo{display:flex;align-items:center;gap:6px;margin:0;margin-inline-end:a
   .nbtns .vol input{width:clamp(56px,6vw,100px)}
 }
 @media (max-width:899px){
-  nav{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:10px 12px}
-  nav h1.logo{justify-content:center;font-size:28px;margin:0}
-  .nbtns{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .nbtns::-webkit-scrollbar{display:none}
-  .nbtns>*{flex:none}
-  .nbtns button{min-height:42px;padding:0 12px;font-size:15px;white-space:nowrap}
-  .nbtns .vol input{display:none}.nbtns .vol{padding:0 4px;min-height:42px}
+  nav{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;position:relative}
+  nav h1.logo{font-size:28px;margin:0;margin-inline-end:auto}
+  #burger{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;font-size:26px}
+  .nbtns{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;gap:8px;padding:10px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+  nav.open .nbtns{display:flex}
+  .nbtns button{min-height:48px;width:100%;justify-content:center;font-size:17px}
+  .nbtns .vol{justify-content:center;min-height:48px}.nbtns .vol input{display:block;width:60%}
+  .nbtns #msgBtn,.nbtns #help{width:100%!important;font-size:17px!important}
+  .nbtns #msgBtn::after,.nbtns #help::after{content:' ' attr(data-ml);font-size:17px}
 }
+@media (min-width:900px){#burger{display:none}}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <nav>
   <h1 class="logo" id="logo"><span class="ldz dancers" id="logoDz" aria-hidden="true"></span><span class="ltx" id="logoTxt"></span></h1>
-  <div class="nbtns">
+  <button class="ctl" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navMenu">☰</button>
+  <div class="nbtns" id="navMenu">
   <button class="ctl" id="lang"></button>
   <button class="tab" id="tab-setup" data-t="setup"></button>
   <button class="tab" id="tab-game" data-t="play"></button>
@@ -507,7 +511,7 @@ function applyLang(){T=thT(L[st.lang]);
   document.documentElement.lang=st.lang;document.documentElement.dir=st.lang==='he'?'rtl':'ltr';
   document.title=T.title;
   document.querySelectorAll('[data-t]').forEach(el=>{const v=T[el.dataset.t];if(typeof v==='string')el.textContent=v});
-  {const w=(T.title||'Simha QUIZ').replace(/\s*QUIZ\s*/,'');const lt=$('logoTxt');if(lt){lt.innerHTML=`<span>${w}</span><b>QUIZ</b>`;$('logo').setAttribute('aria-label',T.title)}const dz=$('logoDz');if(dz&&!dz.firstChild&&typeof dancer==='function')dz.innerHTML=dancer(0)}if($('payInfo'))payUI();
+  {const w=(T.title||'Simha QUIZ').replace(/\s*QUIZ\s*/,'');const lt=$('logoTxt');if(lt){lt.innerHTML=`<span>${w}</span><b>QUIZ</b>`;$('logo').setAttribute('aria-label',T.title)}$('msgBtn').dataset.ml={he:'צור קשר',fr:'Contact',en:'Contact'}[st.lang]||'Contact';$('help').dataset.ml={he:'עזרה',fr:'Aide',en:'Help'}[st.lang]||'Help';const dz=$('logoDz');if(dz&&!dz.firstChild&&typeof dancer==='function')dz.innerHTML=dancer(0)}if($('payInfo'))payUI();
   $('bankLv').value=bankTheme(st.bank)===st.theme?String(st.bank):'';
   $('lang').textContent=T.other;
   $('msgBtn').title=T.mgT;$('help').title='?';
@@ -943,7 +947,9 @@ function openPay(then){payThen=then;$('payMsg').textContent='';$('payMsg').class
       if(!j.token)throw 0;try{localStorage.setItem(PAY_KEY,JSON.stringify(j))}catch(e){}$('ppBtns').innerHTML='';$('payMsg').className='msg ok';$('payMsg').textContent=T.payOk(fmtD(j.exp));payUI();const f=payThen;payThen=null;f&&f()}).catch(()=>{$('payMsg').className='msg err';$('payMsg').textContent=T.payErr}),
     onError:()=>{$('payMsg').className='msg err';$('payMsg').textContent=T.payErr}}).render('#ppBtns')}).catch(()=>{$('ppBtns').innerHTML='';$('payMsg').className='msg err';$('payMsg').textContent=T.payNA})}
 const closePay=()=>{$('pay').classList.remove('show');payThen=null};
-$('payX').onclick=closePay;$('payCancel').onclick=closePay;
+$('payX').onclick=closePay;
+{const nv=document.querySelector('nav'),bg=$('burger');bg.onclick=()=>{const o=nv.classList.toggle('open');bg.textContent=o?'✕':'☰';bg.setAttribute('aria-expanded',o)};
+  $('navMenu').addEventListener('click',e=>{const t=e.target.closest('button');if(t&&t.id!=='mute'&&nv.classList.contains('open')){nv.classList.remove('open');bg.textContent='☰';bg.setAttribute('aria-expanded',false)}})}$('payCancel').onclick=closePay;
 $('nTeams').onchange=e=>{const n=+e.target.value;
   if(n>FREE_TEAMS&&!passExp()){e.target.value=String(st.teams.length);openPay(()=>{$('nTeams').value=String(n);$('nTeams').onchange({target:$('nTeams')})});return}
   const go=()=>{snap();setTeams(n);save();renderSetup()};
