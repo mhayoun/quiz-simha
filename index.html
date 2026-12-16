@@ -260,12 +260,38 @@ nav h1{margin:0;margin-inline-end:auto;font-size:clamp(24px,3vw,40px);line-heigh
 @media(prefers-reduced-motion:reduce){.side figure.go{animation:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.fdance.on,.intro::after,.track,.welcome .dancers,.dancers .hb,.dancers .lg,.dancers .arm,.sparks span,.dreidel,.menorah .flame,.welcome h2,.welcome .age,.welcome .wsub,.intro::before,.intro .ib,.intro .ib b,.intro .ir,.stage.anim .ques .w,.stage.anim .opt,.stage.anim .acts{animation:none}
 .team .sc.pop{animation:none}.team,.opt{transition:none}}
+
+/* --- barre du haut : logo + boutons compacts --- */
+nav h1.logo{display:flex;align-items:center;gap:6px;margin:0;margin-inline-end:auto;font-size:clamp(22px,2.4vw,34px);line-height:1;font-weight:900;white-space:nowrap}
+.logo .ltx{display:inline-flex;align-items:baseline;gap:.28em;letter-spacing:.01em}
+.logo .ltx b{color:#f5c542;direction:ltr;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.logo .ldz{display:inline-block;width:1.25em;height:2.3em;flex:none;margin-top:-.25em}
+.logo .ldz svg{width:100%;height:100%;overflow:visible}
+.nbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (min-width:900px){
+  nav{flex-wrap:nowrap;gap:12px;padding:10px max(2vw,14px)}
+  .nbtns{flex-wrap:nowrap;gap:6px}
+  .nbtns button{min-height:40px;padding:0 12px;font-size:15px;border-radius:12px;white-space:nowrap}
+  .nbtns #msgBtn,.nbtns #help{min-width:40px!important;font-size:18px!important}
+  .nbtns .vol{min-height:40px;padding:0 8px 0 2px}.nbtns .vol .ctl{min-height:36px;min-width:36px;font-size:17px}
+  .nbtns .vol input{width:clamp(56px,6vw,100px)}
+}
+@media (max-width:899px){
+  nav{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:10px 12px}
+  nav h1.logo{justify-content:center;font-size:28px;margin:0}
+  .nbtns{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nbtns::-webkit-scrollbar{display:none}
+  .nbtns>*{flex:none}
+  .nbtns button{min-height:42px;padding:0 12px;font-size:15px;white-space:nowrap}
+  .nbtns .vol input{display:none}.nbtns .vol{padding:0 4px;min-height:42px}
+}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <nav>
-  <h1 data-t="title"></h1>
+  <h1 class="logo" id="logo"><span class="ldz dancers" id="logoDz" aria-hidden="true"></span><span class="ltx" id="logoTxt"></span></h1>
+  <div class="nbtns">
   <button class="ctl" id="lang"></button>
   <button class="tab" id="tab-setup" data-t="setup"></button>
   <button class="tab" id="tab-game" data-t="play"></button>
@@ -275,6 +301,7 @@ nav h1{margin:0;margin-inline-end:auto;font-size:clamp(24px,3vw,40px);line-heigh
   <button class="ctl" id="msgBtn" aria-label="✉️" data-tt="mgT" style="min-width:48px;padding:0;font-size:22px">✉️</button>
   <button class="ctl" id="help" aria-label="?" style="min-width:48px;padding:0;font-size:22px">❓</button>
   <button class="ctl" id="fs" data-t="fs"></button>
+  </div>
 </nav>
 
 <section class="view" id="v-setup"><div class="wrap">
@@ -479,7 +506,8 @@ function applyLang(){T=thT(L[st.lang]);
   if(typeof renderWelcomeDeco==='function')renderWelcomeDeco();
   document.documentElement.lang=st.lang;document.documentElement.dir=st.lang==='he'?'rtl':'ltr';
   document.title=T.title;
-  document.querySelectorAll('[data-t]').forEach(el=>{const v=T[el.dataset.t];if(typeof v==='string')el.textContent=v});if($('payInfo'))payUI();
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=T[el.dataset.t];if(typeof v==='string')el.textContent=v});
+  {const w=(T.title||'Simha QUIZ').replace(/\s*QUIZ\s*/,'');const lt=$('logoTxt');if(lt){lt.innerHTML=`<span>${w}</span><b>QUIZ</b>`;$('logo').setAttribute('aria-label',T.title)}const dz=$('logoDz');if(dz&&!dz.firstChild&&typeof dancer==='function')dz.innerHTML=dancer(0)}if($('payInfo'))payUI();
   $('bankLv').value=bankTheme(st.bank)===st.theme?String(st.bank):'';
   $('lang').textContent=T.other;
   $('msgBtn').title=T.mgT;$('help').title='?';
