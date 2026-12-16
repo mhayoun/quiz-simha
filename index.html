@@ -493,7 +493,7 @@ const TRIALD={hanouka:{q:'כמה נרות מדליקים בלילה הראשון
   pourim:{q:'על שמו של מי מרעישים בקריאת המגילה?',a1:'מרדכי',a2:'המן',a3:'אחשוורוש',a4:'אסתר',good:2},
   tubishvat:{q:'בכמה מינים נשתבחה ארץ ישראל?',a1:'5',a2:'7',a3:'10',a4:'4',good:2},
   bday:{q:'באיזה חג רחל נולדה?',a1:'פורים',a2:'חנוכה',a3:'',a4:'',good:2}};
-function setTrialDef(th){const t=st.trialQ;if(!t||t.id!=='trial')return;if(!Object.values(TRIALD).some(d=>d.q===t.q))return;Object.assign(t,TRIALD[th]||TRIALD.hanouka)}
+function setTrialDef(th){const t=st.trialQ;if(!t||t.id!=='trial')return;if(!Object.values(TRIALD).some(d=>d.q===t.q))return;Object.assign(t,TRIALD[th]||TRIALD.hanouka);if(typeof fixGood==='function')fixGood()}
 setTrialDef(st.theme);
 const WSUB={hanouka:'חידון יום ההולדת · חנוכה שמח',pourim:'חידון יום ההולדת · פורים שמח',bday:'חידון יום ההולדת · מזל טוב',tubishvat:'חידון יום ההולדת · ט״ו בשבט שמח'};
 document.querySelectorAll('.thb').forEach(b=>b.onclick=()=>{const th=b.dataset.th;if(th===st.theme)return;st.theme=th;
@@ -802,7 +802,7 @@ function loadBank(lv){
     else{st.questions.forEach(q=>delVid(q.id));if(st.trialQ.id!=='trial')delVid(st.trialQ.id)}
     st.questions=B.map(b=>({id:uid(),q:b.q,a1:b.a[0],a2:b.a[1],a3:b.a[2],a4:b.a[3],n:4,good:b.good,pic:b.pic,mark:null,stop:null}));
     const t=BANK_TRIAL[lv];if(t)st.trialQ={id:'tb'+uid(),q:t.q,a1:t.a[0],a2:t.a[1],a3:t.a[2],a4:t.a[3],n:4,good:t.good,pic:t.pic,mark:null,stop:null};
-    st.bank=lv;st.cur=0;st.trial=false;st.phase='film';st.ans={};st.rev={};save();renderSetup()};
+    st.bank=lv;st.cur=0;st.trial=false;st.phase='film';st.ans={};st.rev={};fixGood();save();renderSetup()};
   ask(T.bankAsk(T['lv_'+lv].replace(/ .*/,'')),T.bankYes,go,()=>{$('bankLv').value=st.bank||''},{safe:true,note:st.bank?T.bankNote2:T.bankNote})}
 let onNo=null;
 function ask(text,yes,fn,no,opt){opt=opt||{};$('mtext').textContent=text;$('mnote').textContent=opt.note||'';$('mnote').style.display=opt.note?'':'none';$('myes').textContent=yes;$('myes').className=opt.safe?'gold':'no';$('mhelp').style.display=opt.note?'':'none';onYes=fn;onNo=no||null;$('modal').classList.add('show')}
@@ -895,7 +895,9 @@ $('nTeams').onchange=e=>{const n=+e.target.value;
   if(n>FREE_TEAMS&&!passExp()){e.target.value=String(st.teams.length);openPay(()=>{$('nTeams').value=String(n);$('nTeams').onchange({target:$('nTeams')})});return}
   const go=()=>{snap();setTeams(n);save();renderSetup()};
   if(n<st.teams.length&&Object.values(st.ans).some(a=>Array.isArray(a)&&a.slice(n).some(x=>x)))ask(T.askTeams(st.teams.length-n),T.del,go,()=>{e.target.value=String(st.teams.length)});else go()};
-$('nAns').onchange=e=>{snap();st.nAns=+e.target.value;[st.trialQ,...st.questions].forEach(q=>{if(q.good>st.nAns)q.good=1});save();renderSetup()};
+function fixGood(){const N=Math.min(4,Math.max(2,+st.nAns||2));[st.trialQ,...st.questions].forEach((q,i)=>{if(!q||!(q.good>N))return;const t=(i%N)+1,g=q.good;const x=q['a'+t];q['a'+t]=q['a'+g];q['a'+g]=x;q.good=t})}
+$('nAns').onchange=e=>{snap();st.nAns=+e.target.value;fixGood();save();renderSetup()};
+fixGood();
 $('bankLv').onchange=e=>loadBank(e.target.value);
 $('labS').onchange=e=>{st.labStyle=e.target.value;save();renderSetup()};
 $('pts').onchange=e=>{st.pts=+e.target.value;save()};
