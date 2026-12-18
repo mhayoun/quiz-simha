@@ -863,7 +863,7 @@ function loadBank(lv){
     else{st.questions.forEach(q=>delVid(q.id));if(st.trialQ.id!=='trial')delVid(st.trialQ.id)}
     st.questions=B.map(b=>({id:uid(),q:b.q,a1:b.a[0],a2:b.a[1],a3:b.a[2],a4:b.a[3],n:4,good:b.good,pic:b.pic,mark:null,stop:null}));
     const t=BANK_TRIAL[lv];if(t)st.trialQ={id:'tb'+uid(),q:t.q,a1:t.a[0],a2:t.a[1],a3:t.a[2],a4:t.a[3],n:4,good:t.good,pic:t.pic,mark:null,stop:null};
-    st.bank=lv;st.cur=0;st.trial=false;st.phase='film';st.ans={};st.rev={};fixGood();save();renderSetup()};
+    if(lv)track('bank_'+lv);st.bank=lv;st.cur=0;st.trial=false;st.phase='film';st.ans={};st.rev={};fixGood();save();renderSetup()};
   ask(T.bankAsk(T['lv_'+lv].replace(/ .*/,'')),T.bankYes,go,()=>{$('bankLv').value=st.bank||''},{safe:true,note:st.bank?T.bankNote2:T.bankNote})}
 let onNo=null;
 function ask(text,yes,fn,no,opt){opt=opt||{};$('mtext').textContent=text;$('mnote').textContent=opt.note||'';$('mnote').style.display=opt.note?'':'none';$('myes').textContent=yes;$('myes').className=opt.safe?'gold':'no';$('mhelp').style.display=opt.note?'':'none';onYes=fn;onNo=no||null;$('modal').classList.add('show')}
@@ -939,16 +939,18 @@ function setTeams(n){while(st.teams.length<n){const i=st.teams.length;st.teams.p
   if(st.teams.length>n){st.teams.length=n;Object.values(st.ans).forEach(a=>{if(Array.isArray(a))a.length=Math.min(a.length,n)})}applyN()}
 function applyN(){const n=st.teams.length,r=document.documentElement.style;r.setProperty('--tc',Math.min(n,5));r.setProperty('--bc',n<=6?n:Math.ceil(n/2))}
 var PAY_KEY='quiz-simha-pass',FREE_TEAMS=5;
+function track(e){try{if(!/^https?:$/.test(location.protocol)||!/simha-quiz\.com$|quiz-simha\.vercel\.app$/.test(location.hostname))return;const b=JSON.stringify({e});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'}))))fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true})}catch(_){}}
+try{if(!sessionStorage.getItem('sq_v')){sessionStorage.setItem('sq_v','1');setTimeout(()=>track('visit'),800)}}catch(_){}
 function passExp(){try{const p=JSON.parse(localStorage.getItem(PAY_KEY)||'null');return p&&p.exp>Date.now()?p.exp:0}catch(e){return 0}}
 function fmtD(ms){return new Date(ms).toLocaleDateString({fr:'fr-FR',en:'en-GB'}[st.lang]||'he-IL')}
 function payUI(){const ex=passExp();[...$('nTeams').options].forEach((o,i)=>{const v=i+2;o.value=String(v);o.textContent=v+(v>FREE_TEAMS&&!ex?' 🔒':'')});$('payInfo').textContent=ex?T.payUntil(fmtD(ex)):''}
 var ppLoaded=null,payThen=null;
 function loadPP(){if(ppLoaded)return ppLoaded;ppLoaded=fetch('/api/paypal-config').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{if(!c.clientId)throw 0;return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(c.clientId)+'&currency=ILS&intent=capture';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})});ppLoaded.catch(()=>{ppLoaded=null});return ppLoaded}
-function openPay(then){payThen=then;$('payMsg').textContent='';$('payMsg').className='msg';$('ppBtns').innerHTML='<p class="mnote">…</p>';$('pay').classList.add('show');
+function openPay(then){track('paywall');payThen=then;$('payMsg').textContent='';$('payMsg').className='msg';$('ppBtns').innerHTML='<p class="mnote">…</p>';$('pay').classList.add('show');
   loadPP().then(()=>{$('ppBtns').innerHTML='';paypal.Buttons({style:{label:'pay',height:48},
     createOrder:()=>fetch('/api/paypal-create',{method:'POST'}).then(r=>r.json()).then(j=>{if(!j.id)throw 0;return j.id}),
     onApprove:d=>fetch('/api/paypal-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderID:d.orderID})}).then(r=>r.json()).then(j=>{
-      if(!j.token)throw 0;try{localStorage.setItem(PAY_KEY,JSON.stringify(j))}catch(e){}$('ppBtns').innerHTML='';$('payMsg').className='msg ok';$('payMsg').textContent=T.payOk(fmtD(j.exp));payUI();const f=payThen;payThen=null;f&&f()}).catch(()=>{$('payMsg').className='msg err';$('payMsg').textContent=T.payErr}),
+      if(!j.token)throw 0;track('paid');try{localStorage.setItem(PAY_KEY,JSON.stringify(j))}catch(e){}$('ppBtns').innerHTML='';$('payMsg').className='msg ok';$('payMsg').textContent=T.payOk(fmtD(j.exp));payUI();const f=payThen;payThen=null;f&&f()}).catch(()=>{$('payMsg').className='msg err';$('payMsg').textContent=T.payErr}),
     onError:()=>{$('payMsg').className='msg err';$('payMsg').textContent=T.payErr}}).render('#ppBtns')}).catch(()=>{$('ppBtns').innerHTML='';$('payMsg').className='msg err';$('payMsg').textContent=T.payNA})}
 const closePay=()=>{$('pay').classList.remove('show');payThen=null};
 $('payX').onclick=closePay;
@@ -1358,7 +1360,7 @@ function startSides(){if(sideT)return;let n=0;const SL=sideList();if(!SL.length)
     el.innerHTML=`<img src="${p.url}" alt=""><figcaption>${esc(p.y)}</figcaption>`;void el.offsetWidth;el.classList.add('go')};
   const step=()=>{if(st.view!=='welcome'){clearInterval(sideT);sideT=null;return}show($(['sideL','sideR2','sideR','sideL2'][n%4]),n);n++};
   step();sideT=setInterval(step,1500)}
-$('wStart').onclick=()=>{if(st.trial){st.trial=false;st.phase='film'}show('game')};
+$('wStart').onclick=()=>{track(['start','th_'+st.theme,'lang_'+st.lang]);if(st.trial){st.trial=false;st.phase='film'}show('game')};
 function startTrial(){snap();st.trial=true;delete st.ans[st.trialQ.id];delete st.rev[st.trialQ.id];st.phase='film';save();show('game')}
 function endTrial(){snap();st.trial=false;delete st.ans[st.trialQ.id];delete st.rev[st.trialQ.id];st.cur=0;st.phase='film';save();renderGame(true)}
 $('wTrial').onclick=startTrial;
@@ -1375,7 +1377,7 @@ $('phClr').onclick=()=>ask(T.phAsk,T.del,()=>{for(const k in phs){URL.revokeObje
 $('wPrev').onclick=()=>show('welcome');
 ['wT','wA','wS'].forEach((id,i)=>$(id).addEventListener('input',e=>{st[['wTitle','wAge','wSub'][i]]=e.target.value;save()}));
 /* final */
-function renderFinal(){$('fSub').textContent=st.wTitle;clearTimer();
+function renderFinal(){track('finish');$('fSub').textContent=st.wTitle;clearTimer();
   const fd=$('fDance');fd.classList.remove('on');fd.innerHTML=Array.from({length:8},(_,i)=>dancer(i)).join('');
   const s=st.teams.map((t,i)=>({name:t.name,score:scoreOf(i),i})).sort((a,b)=>b.score-a.score);
   const rk=s.map(t=>1+s.filter(o=>o.score>t.score).length);
