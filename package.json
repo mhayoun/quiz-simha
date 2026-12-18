@@ -1,0 +1,7 @@
+{
+  "name": "quiz-simha",
+  "private": true,
+  "dependencies": {
+    "redis": "^4.7.0"
+  }
+}

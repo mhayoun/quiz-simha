@@ -1,7 +1,16 @@
 // Compteurs anonymes (Upstash Redis via Vercel Storage)
 const URL_ = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOK = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+let tcp = null;
+async function redisTcp(cmds) {
+  const { createClient } = require('redis');
+  if (!tcp) { tcp = createClient({ url: process.env.REDIS_URL || process.env.KV_URL }); tcp.on('error', () => {}); await tcp.connect(); }
+  const out = [];
+  for (const c of cmds) out.push({ result: await tcp.sendCommand(c.map(String)) });
+  return out;
+}
 async function redis(cmds) {
+  if ((!URL_() || !TOK()) && (process.env.REDIS_URL || process.env.KV_URL)) return redisTcp(cmds);
   if (!URL_() || !TOK()) throw new Error('no-store');
   const r = await fetch(URL_() + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + TOK(), 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
   return r.json();
