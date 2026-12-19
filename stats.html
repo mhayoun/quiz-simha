@@ -12,6 +12,15 @@ async function load(key){const r=await fetch('/api/stats?key='+encodeURIComponen
  err.textContent='';try{sessionStorage.setItem('sk',key)}catch(e){}
  const sum=(a,n)=>a.slice(0,n).reduce((x,y)=>x+y,0);let h='<table><tr><th></th><th>Aujourd’hui</th><th>7 jours</th><th>30 jours</th></tr>';
  SEC.forEach(([t,ks])=>{h+=`<tr class="sec"><td colspan="4">${t}</td></tr>`;ks.forEach(k=>{const a=j.data[k]||[];h+=`<tr><td>${LBL[k]||bl(k)}</td><td class="n">${a[0]||0}</td><td class="n">${sum(a,7)}</td><td class="n">${sum(a,30)}</td></tr>`})});
- out.innerHTML=h+'</table><p style="opacity:.7">Compteurs anonymes : aucun nom, e-mail ni adresse IP n’est enregistré. Jours en heure UTC.</p>'}
+ const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
+ let cn=c=>c;try{const dn=new Intl.DisplayNames(['fr'],{type:'region'});cn=c=>{try{return dn.of(c)}catch(e){return c}}}catch(e){}
+ const EV=e=>e.map(x=>LBL[x]||(x.startsWith('bank_')?'📚 '+bl(x):x)).join(' · ');
+ let g='<h2 style="margin-top:28px">Dernières connexions</h2>';
+ if(!(j.log||[]).length)g+='<p style="opacity:.8">Aucune connexion enregistrée pour l’instant.</p>';
+ else{g+='<table><tr><th>Heure (Israël)</th><th>Pays</th><th>Ville</th><th>Action</th></tr>';
+  j.log.forEach(r=>{const d=new Date(r.t).toLocaleString('fr-FR',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+   g+=`<tr><td style="white-space:nowrap">${d}</td><td>${flag(r.c)} ${r.c?cn(r.c):'?'}</td><td>${(r.city||'?').replace(/</g,'&lt;')}${r.r&&!/^\d+$/.test(r.r)?' <span style="opacity:.6">('+r.r.replace(/</g,'&lt;')+')</span>':''}</td><td style="text-align:start">${EV(r.e||[])}</td></tr>`});
+  g+='</table>'}
+ out.innerHTML=h+'</table>'+g+'<p style="opacity:.7">Compteurs anonymes : aucun nom, e-mail ni adresse IP n’est enregistré (pays et ville sont approximatifs, déduits par Vercel). Les 200 dernières actions sont gardées. Totaux par jour en heure UTC.</p>'}
 f.onsubmit=e=>{e.preventDefault();load(k.value)};try{const s=sessionStorage.getItem('sk');if(s){k.value=s;load(s)}}catch(e){}
 </script></body></html>

@@ -10,6 +10,8 @@ module.exports = async (req, res) => {
     const cmds = []; EVENTS.forEach(e => days.forEach(d => cmds.push(['GET', `ev:${e}:${d}`])));
     const out = await redis(cmds); let i = 0; const data = {};
     EVENTS.forEach(e => { data[e] = days.map(() => +((out[i++] || {}).result || 0)); });
-    res.json({ days, data });
+    let log = [];
+    try { const r = await redis([['LRANGE', 'log', 0, 199]]); log = ((r[0] || {}).result || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); } catch (e) {}
+    res.json({ days, data, log });
   } catch (e) { res.status(503).json({ error: 'stockage non configuré' }); }
 };
