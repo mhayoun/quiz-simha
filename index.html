@@ -276,13 +276,14 @@ nav h1.logo{display:flex;align-items:center;gap:6px;margin:0;margin-inline-end:a
 .logo .ldz{display:inline-block;width:1.25em;height:2.3em;flex:none;margin-top:-.25em}
 .logo .ldz svg{width:100%;height:100%;overflow:visible}
 .nbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#lang{display:inline-flex;align-items:center;justify-content:center;gap:8px}#lang .flag{display:inline-flex;width:30px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}#lang .flag svg{width:100%;height:100%;display:block}
 @media (min-width:1180px){
   nav{flex-wrap:nowrap;gap:12px;padding:10px max(2vw,14px)}
   .nbtns{flex-wrap:nowrap;gap:6px}
   .nbtns button{min-height:40px;padding:0 12px;font-size:15px;border-radius:12px;white-space:nowrap;flex:none}
   nav h1.logo,.nbtns .vol{flex:none}
-  .nbtns #fs,.nbtns #instBtn{font-size:0;min-width:40px;padding:0}
-  .nbtns #fs::before{content:'⛶';font-size:18px}.nbtns #instBtn::before{content:'📲';font-size:18px}
+  .nbtns #instBtn{font-size:0;min-width:40px;padding:0}.nbtns #instBtn::before{content:'📲';font-size:18px}
+  .nbtns #lang{padding:0 10px}.nbtns #lang .lname{display:none}
   .nbtns #msgBtn,.nbtns #help{min-width:40px!important;font-size:18px!important}
   .nbtns .vol{min-height:40px;padding:0 8px 0 2px}.nbtns .vol .ctl{min-height:36px;min-width:36px;font-size:17px}
   .nbtns .vol input{width:clamp(56px,6vw,100px)}
@@ -507,6 +508,9 @@ function thT(d){const ic=THI[st.theme];if(!ic)return d;const o={};for(const k in
   if(st.theme==='tubishvat'){const he=d===L.he;const en=d===L.en;o.bankH=he?'🌳 שאלות מוכנות לט״ו בשבט':en?'🌳 Ready-made Tu Bishvat questions':'🌳 Questions prêtes pour Tou Bichvat';
     o.bankInfo=en?'6 levels on the halachot of Tu Bishvat, fruits and blessings, from easiest (1) to most advanced (6). 8 questions in Hebrew per level, each with an illustration. Choosing a level replaces the current questions; you can edit them afterwards.':he?'6 רמות על הלכות ט״ו בשבט, הפירות והברכות – מהקלה (1) ועד המתקדמת (6). 8 שאלות לכל רמה, עם איור. בחירת רמה מחליפה את השאלות הנוכחיות; אחר כך אפשר לערוך אותן.':'6 niveaux sur les halakhot de Tou Bichvat, les fruits et les bénédictions, du plus facile (1) au plus avancé (6). 8 questions en hébreu par niveau, avec une illustration. Choisir un niveau remplace les questions actuelles ; vous pouvez ensuite les modifier.'}
   return o}
+const FLAGS={fr:'<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/></svg>',
+en:'<svg viewBox="0 0 60 30"><clipPath id="ukc"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+he:'<svg viewBox="0 0 220 160"><rect width="220" height="160" fill="#fff"/><rect y="15" width="220" height="25" fill="#0038b8"/><rect y="120" width="220" height="25" fill="#0038b8"/><path d="M110 52l27 47h-54zM110 108l-27-47h54z" fill="none" stroke="#0038b8" stroke-width="7"/></svg>'};
 const bankTheme=b=>!b?'':String(b)[0]==='p'?'pourim':String(b)[0]==='t'?'tubishvat':'hanouka';
 let T=thT(L[st.lang]||L.he);
 st.teams.forEach((t,i)=>{if(['he','fr','en'].some(x=>x!==st.lang&&L[x]&&t.name===L[x].team+' '+(i+1)))t.name=L[st.lang].team+' '+(i+1)});
@@ -524,8 +528,8 @@ function applyLang(){T=thT(L[st.lang]);
   document.querySelectorAll('[data-t]').forEach(el=>{const v=T[el.dataset.t];if(typeof v==='string')el.textContent=v});
   {const w=(T.title||'Simha QUIZ').replace(/\s*QUIZ\s*/,'');const lt=$('logoTxt');if(lt){lt.innerHTML=`<span>${w}</span><b>QUIZ</b>`;$('logo').setAttribute('aria-label',T.title)}$('msgBtn').dataset.ml={he:'צור קשר',fr:'Contact',en:'Contact'}[st.lang]||'Contact';$('help').dataset.ml={he:'עזרה',fr:'Aide',en:'Help'}[st.lang]||'Help';const dz=$('logoDz');if(dz&&!dz.firstChild&&typeof dancer==='function')dz.innerHTML=dancer(0)}if($('payInfo'))payUI();
   $('bankLv').value=bankTheme(st.bank)===st.theme?String(st.bank):'';
-  $('lang').textContent=T.other;
-  $('msgBtn').title=T.mgT;$('fs').title=T.fs.replace(/^\S+\s/,'');$('instBtn').title=T.inst.replace(/^\S+\s/,'');$('help').title='?';
+  {const nx={he:'fr',fr:'en',en:'he'}[st.lang]||'he';$('lang').innerHTML=`<span class="flag">${FLAGS[nx]}</span><span class="lname">${T.other}</span>`;$('lang').title=T.other;$('lang').setAttribute('aria-label',T.other)}
+  $('msgBtn').title=T.mgT;$('instBtn').title=T.inst.replace(/^\S+\s/,'');$('help').title='?';
   $('timer').innerHTML=TIMES.map(v=>`<option value="${v}">${!v?T.noTimer:v<60?v+' '+T.sec:Math.floor(v/60)+':'+String(v%60).padStart(2,'0')+' '+T.min}</option>`).join('');
   $('timer').value=String(st.timer);
 }
