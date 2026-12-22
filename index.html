@@ -151,7 +151,7 @@ nav h1{margin:0;margin-inline-end:auto;font-size:clamp(24px,3vw,40px);line-heigh
 .welcome>*{position:relative;z-index:1}.welcome .sparks{position:absolute;z-index:0}
 .welcome{padding-bottom:calc(clamp(90px,17vh,180px) + 16px)}
 .welcome .dancers{position:absolute;z-index:0;inset-inline:0;bottom:8px;display:flex;justify-content:center;gap:clamp(2px,1.6vw,26px);height:clamp(90px,17vh,180px);animation:hora 2.5s ease-in-out infinite alternate;pointer-events:none}
-.dancers::before{content:'';position:absolute;inset-inline:8%;bottom:-8px;height:34px;background:radial-gradient(ellipse at 50% 50%,rgba(245,197,66,.4),transparent 70%)}
+.welcome .dancers::before{content:'';position:absolute;inset-inline:8%;bottom:-8px;height:34px;background:radial-gradient(ellipse at 50% 50%,rgba(245,197,66,.4),transparent 70%)}
 .dancers svg{height:100%;width:auto;overflow:visible}
 .dancers *{transform-box:view-box}
 .dancers .hb{animation:hop .31s ease-in-out infinite alternate;animation-delay:var(--d)}
@@ -326,10 +326,6 @@ nav h1.logo{display:flex;align-items:center;gap:6px;margin:0;margin-inline-end:a
       <label class="f"><span data-t="pts"></span><select id="pts"><option>1</option><option>2</option><option>5</option><option>10</option></select></label>
       <label class="f"><span data-t="timer"></span><select id="timer"></select></label>
     </div>
-    <div class="fx">
-      <label class="chk"><input type="checkbox" id="music"><span data-t="music"></span></label>
-      <button class="ctl" id="testMusic" data-t="testMusic"></button>
-    </div>
   </div>
   <div class="card">
     <h2 data-t="welcome"></h2>
@@ -488,7 +484,7 @@ const AQ=(q,k)=>q['a'+k]||'';
 let st={nAns:2,labStyle:'letters',trial:false,trialQ:{id:'trial',q:'באיזה חג רחל נולדה?',a1:'פורים',a2:'חנוכה',good:2},vol:80,muted:false,wTitle:'מזל טוב רחל!',wAge:'20',wSub:'חידון יום ההולדת · חנוכה שמח',music:true,voice:true,ans:{},rev:{},lang:'he',view:'setup',pts:1,timer:10,cur:0,phase:'film',teams:COLORS.slice(0,5).map((c,i)=>({name:'קבוצה '+(i+1),score:0,mark:null})),questions:Array.from({length:8},newQ)};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.teams)&&s.teams.length>=2&&s.teams.length<=10&&Array.isArray(s.questions))st=Object.assign(st,s,{lang:s.lang||'he'})}catch(e){}
 if(!st.questions.length)st.questions=[newQ()];
-if(!st.ans||typeof st.ans!=='object')st.ans={};if(st.music===undefined)st.music=true;if(!st.trialQ)st.trialQ={id:'trial',q:'באיזה חג רחל נולדה?',a1:'פורים',a2:'חנוכה',good:2};if(st.wTitle===undefined){st.wTitle='מזל טוב רחל!';st.wAge='20';st.wSub='חידון יום ההולדת · חנוכה שמח'}if(st.voice===undefined)st.voice=true;if(!st.rev||typeof st.rev!=='object')st.rev={};
+if(!st.ans||typeof st.ans!=='object')st.ans={};st.music=true;if(!st.trialQ)st.trialQ={id:'trial',q:'באיזה חג רחל נולדה?',a1:'פורים',a2:'חנוכה',good:2};if(st.wTitle===undefined){st.wTitle='מזל טוב רחל!';st.wAge='20';st.wSub='חידון יום ההולדת · חנוכה שמח'}if(st.voice===undefined)st.voice=true;if(!st.rev||typeof st.rev!=='object')st.rev={};
 if(!st.theme)st.theme='hanouka';
 const THI={bday:['🎂','🎈'],pourim:['🎭','🎭'],tubishvat:['🌳','🌱']};
 function thT(d){const ic=THI[st.theme];if(!ic)return d;const o={};for(const k in d){const v=d[k];o[k]=typeof v==='string'?v.replace(/🕎/g,ic[0]).replace(/🕯️/g,ic[1]):v}
@@ -899,7 +895,7 @@ function renderSetup(){
   $('bankLv').value={easy:'1',mid:'2',hard:'3'}[st.bank]||st.bank||'';
   $('nAns').value=String(NQ());$('labS').value=st.labStyle||'letters';$('labS').options[0].textContent=LABS.letters[st.lang==='he'?'he':'fr'].slice(0,3).join(' · ');$('labS').options[1].textContent='1 · 2 · 3';
   $('teamNames').innerHTML=st.teams.map((t,i)=>`<label class="f">${T.team} ${i+1}<input data-team="${i}" style="--c:${COLORS[i]}" value="${esc(t.name)}"></label>`).join('');
-  $('pts').value=String(st.pts);$('timer').value=String(st.timer);$('music').checked=st.music;$('wT').value=st.wTitle;$('wA').value=st.wAge;$('wS').value=st.wSub;
+  $('pts').value=String(st.pts);$('timer').value=String(st.timer);$('wT').value=st.wTitle;$('wA').value=st.wAge;$('wS').value=st.wSub;
   const card=(q,i,tr)=>`<div class="qc${tr?' trialc':''}" data-id="${q.id}">
     <div class="num">${tr?'0':i+1}${tr?`<small>${T.trial}</small>`:''}</div>
     <div class="qgrid">
@@ -1156,8 +1152,8 @@ function say(text,done,onB){let fin=false;const end=()=>{if(!fin){fin=true;done&
     const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;u.volume=gv();u.onend=end;u.onerror=end;if(onB)u.onboundary=onB;
     synth.speak(u);later(end,Math.max(5000,text.length*130));return true}catch(e){end();return false}}
 function voiceStatus(){const v=voice(),el=$('vst');el.textContent=v?T.voiceOk(v.name):T.voiceNo;el.className='vst '+(v?'ok':'ko')}
-$('music').onchange=e=>{st.music=e.target.checked;save()};
-$('testMusic').onclick=()=>jingle();
+
+
 /* admin : régler le moment clé */
 let pvQ=null;
 function pvInfo(){$('pvInfo').textContent=(pvQ.mark!=null?T.marked(fmt(pvQ.mark)):T.noMark)+(pvQ.stop!=null?' · '+T.stopped(fmt(pvQ.stop)):'')}
