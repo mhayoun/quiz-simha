@@ -900,7 +900,7 @@ $('mno').onclick=()=>{$('modal').classList.remove('show');onNo&&onNo();onNo=null
 $('myes').onclick=()=>{$('modal').classList.remove('show');onYes&&onYes()};
 
 /* vues */
-function show(v){st.view=v;save();clearTimer();
+function show(v){const pv=st.view;st.view=v;save();clearTimer();if(pv==='final'&&v!=='final')stopMusic();
   ['setup','game','final','welcome'].forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   $('tab-setup').classList.toggle('on',v==='setup');$('tab-game').classList.toggle('on',v==='game'||v==='final');$('openW').classList.toggle('on',v==='welcome');
   if(v==='setup')renderSetup();if(v==='game')renderGame(true);if(v==='final')renderFinal();if(v==='welcome')renderWelcome()}
@@ -1429,7 +1429,7 @@ function renderFinal(){track('finish');$('fSub').textContent=st.wTitle;clearTime
     if(rk[k]===1){/* tous les premiers ensemble, avec suspense */
       if(st.music){revealDrum();later(()=>{winners();finale()},2600)}else{winners();finale()}return}
     $('pl'+k).classList.remove('hid');if(st.music)blip(660+80*(s.length-k),.25,.25,'triangle');k--;later(step,2200)};
-  const finale=()=>{$('fDance').classList.add('on');$('finAll').style.display='none';$('ranking').classList.add('done');if(st.music)festive(false);confetti()};
+  const finale=()=>{$('fDance').classList.add('on');$('finAll').style.display='none';$('ranking').classList.add('done');if(st.music)festive(true);confetti()};
   $('finAll').onclick=()=>{clearTimer();for(let j=0;j<s.length;j++)$('pl'+j).classList.remove('hid');finale()};
   later(step,1200)}
 function revealDrum(){const k2=kit(.34);if(!k2)return;const {t0,hit}=k2;let t=0,g=.12;while(t<2.5){hit(t0+t,.05,.1+.5*t/2.5,1800);t+=g;g=Math.max(.028,g*.95)}}
