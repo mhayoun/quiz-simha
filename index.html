@@ -1007,8 +1007,11 @@ $('mno').addEventListener('click',()=>{$('nq').value=st.questions.length});
 let actx=null;
 let master=null;
 const gv=()=>st.muted?0:Math.max(0,Math.min(1,(st.vol??80)/100));
-function ensureAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-  if(!master){master=actx.createGain();master.gain.value=gv();master.connect(actx.destination)}}catch(e){}}
+function ensureAudio(){try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;try{actx=new AC({latencyHint:'playback'})}catch(_){actx=new AC()}}if(actx.state==='suspended')actx.resume();
+  if(!master){master=actx.createGain();master.gain.value=gv();
+    /* limiteur : évite la saturation (grésillement) quand plusieurs sons se superposent */
+    let lim=null;try{lim=actx.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15}catch(_){}
+    if(lim){master.connect(lim);lim.connect(actx.destination)}else master.connect(actx.destination)}}catch(e){}}
 function applyVol(){const v=gv();try{if(master&&actx)master.gain.setTargetAtTime(v,actx.currentTime,.03)}catch(e){}
   document.querySelectorAll('video,audio').forEach(m=>m.volume=v);if(qAudio)qAudio.volume=v;
   $('vol').value=st.vol;$('mute').textContent=st.muted||!st.vol?'🔇':st.vol<40?'🔉':'🔊'}
