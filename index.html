@@ -965,7 +965,7 @@ function setTeams(n){while(st.teams.length<n){const i=st.teams.length;st.teams.p
   if(st.teams.length>n){st.teams.length=n;Object.values(st.ans).forEach(a=>{if(Array.isArray(a))a.length=Math.min(a.length,n)})}applyN()}
 function applyN(){const n=st.teams.length,r=document.documentElement.style;r.setProperty('--tc',Math.min(n,5));r.setProperty('--bc',n<=6?n:Math.ceil(n/2))}
 var PAY_KEY='quiz-simha-pass',FREE_TEAMS=5;
-function track(e){try{if(!/^https?:$/.test(location.protocol)||!/simha-quiz\.com$|quiz-simha\.vercel\.app$/.test(location.hostname))return;const b=JSON.stringify({e});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'}))))fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true})}catch(_){}}
+function track(e){try{if(localStorage.getItem('sq_owner')||/(^|;\s*)sq_owner=1/.test(document.cookie))return;if(!/^https?:$/.test(location.protocol)||!/simha-quiz\.com$|quiz-simha\.vercel\.app$/.test(location.hostname))return;const b=JSON.stringify({e});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([b],{type:'application/json'}))))fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true})}catch(_){}}
 /* installation comme application (PWA) */
 (()=>{const b=$('instBtn');if(!b)return;let ev=null;
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

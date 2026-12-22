@@ -32,4 +32,4 @@ function body(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; }
 }
-module.exports = { PRICE, CURRENCY, pp, makePass, checkPass, body };
+module.exports = { PRICE, CURRENCY, pp, makePass, checkPass, body, b64, sign };

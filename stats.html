@@ -1,15 +1,20 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simha QUIZ – statistiques</title>
 <style>body{font-family:system-ui,sans-serif;background:#0c2a6e;color:#f3f7ff;margin:0;padding:24px}h1{margin:0 0 16px}h1 b{color:#f5c542}table{border-collapse:collapse;background:#12357f;border-radius:12px;overflow:hidden;min-width:min(100%,640px)}th,td{padding:10px 16px;text-align:end}th:first-child,td:first-child{text-align:start}tr:nth-child(even){background:#163d8f}th{background:#0a2257}.n{font-weight:700;color:#f5c542}input,button{font-size:18px;padding:10px 14px;border-radius:10px;border:0}button{background:#f5c542;font-weight:700;cursor:pointer}#err{color:#ff9a9a}.sec td{background:#0a2257;font-weight:700;color:#9fc0ff}</style></head><body>
 <h1>Simha <b>QUIZ</b> – statistiques</h1>
-<form id="f"><input id="k" type="password" placeholder="Mot de passe" autocomplete="current-password"> <button>Voir</button> <span id="err"></span></form>
+<div id="login"><div id="gbtn"></div><form id="f" hidden><input id="k" type="password" placeholder="Mot de passe" autocomplete="current-password"> <button>Voir</button></form> <span id="err"></span></div>
+<div id="me" style="opacity:.85;margin-top:6px"></div>
 <div id="out" style="margin-top:20px"></div>
 <script>
 const LBL={visit:'👀 Visites (site ouvert)',start:'🎮 Parties lancées',finish:'🏆 Parties jouées jusqu’au classement',paywall:'💳 Fenêtre de paiement ouverte (6+ équipes)',paid:'✅ Paiements réussis',install:'📲 Installations comme application',
 th_hanouka:'🕎 Hanouka',th_bday:'🎂 Anniversaire',th_pourim:'🎭 Pourim',th_tubishvat:'🌳 Tou Bichvat',lang_he:'עברית',lang_fr:'Français',lang_en:'English'};
 const SEC=[['Utilisation',['visit','start','finish','paywall','paid','install']],['Fête choisie au lancement',['th_hanouka','th_bday','th_pourim','th_tubishvat']],['Langue au lancement',['lang_he','lang_fr','lang_en']],['Questions prêtes chargées',['bank_1','bank_2','bank_3','bank_4','bank_5','bank_6','bank_p1','bank_p2','bank_p3','bank_p4','bank_p5','bank_p6','bank_t1','bank_t2','bank_t3','bank_t4','bank_t5','bank_t6']]];
 const bl=k=>k.startsWith('bank_p')?'🎭 Pourim niveau '+k.slice(6):k.startsWith('bank_t')?'🌳 Tou Bichvat niveau '+k.slice(6):'🕎 Hanouka niveau '+k.slice(5);
-async function load(key){const r=await fetch('/api/stats?key='+encodeURIComponent(key));if(r.status===401){err.textContent='Mot de passe incorrect';return}const j=await r.json();if(j.error){err.textContent='Erreur : '+j.error;return}
- err.textContent='';try{sessionStorage.setItem('sk',key)}catch(e){}
+function owner(){try{localStorage.setItem('sq_owner','1')}catch(e){}document.cookie='sq_owner=1;path=/;max-age=31536000;samesite=lax;secure';me.textContent='✅ Cet appareil est reconnu comme le vôtre : vos propres visites et parties ne sont plus comptées.'}
+async function load(key){const tok=(()=>{try{return localStorage.getItem('sq_adm')||''}catch(e){return''}})();
+ const r=await fetch('/api/stats'+(key?'?key='+encodeURIComponent(key):''),{headers:tok?{Authorization:'Bearer '+tok}:{}});
+ if(r.status===401){try{localStorage.removeItem('sq_adm')}catch(e){}if(key)err.textContent='Mot de passe incorrect';return showLogin()}
+ const j=await r.json();if(j.error){err.textContent='Erreur : '+j.error;return}
+ err.textContent='';login.hidden=true;owner();
  const sum=(a,n)=>a.slice(0,n).reduce((x,y)=>x+y,0);let h='<table><tr><th></th><th>Aujourd’hui</th><th>7 jours</th><th>30 jours</th></tr>';
  SEC.forEach(([t,ks])=>{h+=`<tr class="sec"><td colspan="4">${t}</td></tr>`;ks.forEach(k=>{const a=j.data[k]||[];h+=`<tr><td>${LBL[k]||bl(k)}</td><td class="n">${a[0]||0}</td><td class="n">${sum(a,7)}</td><td class="n">${sum(a,30)}</td></tr>`})});
  const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
@@ -22,5 +27,12 @@ async function load(key){const r=await fetch('/api/stats?key='+encodeURIComponen
    g+=`<tr><td style="white-space:nowrap">${d}</td><td>${flag(r.c)} ${r.c?cn(r.c):'?'}</td><td>${(r.city||'?').replace(/</g,'&lt;')}${r.r&&!/^\d+$/.test(r.r)?' <span style="opacity:.6">('+r.r.replace(/</g,'&lt;')+')</span>':''}</td><td style="text-align:start">${EV(r.e||[])}</td></tr>`});
   g+='</table>'}
  out.innerHTML=h+'</table>'+g+'<p style="opacity:.7">Compteurs anonymes : aucun nom, e-mail ni adresse IP n’est enregistré (pays et ville sont approximatifs, déduits par Vercel). Les 200 dernières actions sont gardées. Totaux par jour en heure UTC.</p>'}
-f.onsubmit=e=>{e.preventDefault();load(k.value)};try{const s=sessionStorage.getItem('sk');if(s){k.value=s;load(s)}}catch(e){}
+let CID='';
+async function showLogin(){login.hidden=false;if(!CID){f.hidden=false;return}
+ const go=()=>{google.accounts.id.initialize({client_id:CID,auto_select:true,callback:async c=>{const r=await fetch('/api/stats-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:c.credential})});const j=await r.json();if(!j.token){err.textContent=j.error||'Accès refusé';return}try{localStorage.setItem('sq_adm',j.token)}catch(e){}load()}});
+  google.accounts.id.renderButton(gbtn,{theme:'filled_blue',size:'large',text:'signin_with',locale:'fr'});google.accounts.id.prompt()};
+ if(window.google&&google.accounts)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=go;document.head.appendChild(s)}}
+f.onsubmit=e=>{e.preventDefault();load(k.value)};
+(async()=>{try{CID=(await (await fetch('/api/stats-login')).json()).clientId||''}catch(e){}
+ let tok='';try{tok=localStorage.getItem('sq_adm')||''}catch(e){}if(tok)load();else showLogin()})();
 </script></body></html>
