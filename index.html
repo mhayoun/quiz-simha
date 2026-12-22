@@ -254,6 +254,8 @@ nav h1{margin:0;margin-inline-end:auto;font-size:clamp(24px,3vw,40px);line-heigh
 .stage.anim .acts{animation:fadeUp .4s 1.3s both}
 .stage.drum .opt{animation:sway .5s calc(var(--k,0)*.25s) ease-in-out infinite alternate}
 @keyframes sway{to{transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,255,255,.85)}}
+@media(max-width:700px){.opt{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:12px}.opt .big,.opts[data-n] .opt .big{font-size:44px}.opt .big small{font-size:14px}.opt .t,.opts[data-n] .opt .t{flex:none;width:100%;font-size:22px;overflow-wrap:break-word;hyphens:none}
+ .timer{font-size:30px;top:10px;inset-inline-end:12px}.stage .ques{margin-top:42px;font-size:26px}}
 .L1{color:#0b3fb3}.L2{color:#0f8a3c}.L3{color:#7a1fa8}.L4{color:#a84a00}.opt .big b,.team .bt b{font-weight:800}.team .mk b{font-weight:800}
 .opt.talk{box-shadow:0 0 0 6px rgba(255,255,255,.8)}
 @keyframes zoomIn{from{opacity:0;transform:scale(.2)}}
