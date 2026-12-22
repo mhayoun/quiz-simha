@@ -4,9 +4,9 @@
 <form id="f"><input id="k" type="password" placeholder="Mot de passe" autocomplete="current-password"> <button>Voir</button> <span id="err"></span></form>
 <div id="out" style="margin-top:20px"></div>
 <script>
-const LBL={visit:'👀 Visites (site ouvert)',start:'🎮 Parties lancées',finish:'🏆 Parties jouées jusqu’au classement',paywall:'💳 Fenêtre de paiement ouverte (6+ équipes)',paid:'✅ Paiements réussis',
+const LBL={visit:'👀 Visites (site ouvert)',start:'🎮 Parties lancées',finish:'🏆 Parties jouées jusqu’au classement',paywall:'💳 Fenêtre de paiement ouverte (6+ équipes)',paid:'✅ Paiements réussis',install:'📲 Installations comme application',
 th_hanouka:'🕎 Hanouka',th_bday:'🎂 Anniversaire',th_pourim:'🎭 Pourim',th_tubishvat:'🌳 Tou Bichvat',lang_he:'עברית',lang_fr:'Français',lang_en:'English'};
-const SEC=[['Utilisation',['visit','start','finish','paywall','paid']],['Fête choisie au lancement',['th_hanouka','th_bday','th_pourim','th_tubishvat']],['Langue au lancement',['lang_he','lang_fr','lang_en']],['Questions prêtes chargées',['bank_1','bank_2','bank_3','bank_4','bank_5','bank_6','bank_p1','bank_p2','bank_p3','bank_p4','bank_p5','bank_p6','bank_t1','bank_t2','bank_t3','bank_t4','bank_t5','bank_t6']]];
+const SEC=[['Utilisation',['visit','start','finish','paywall','paid','install']],['Fête choisie au lancement',['th_hanouka','th_bday','th_pourim','th_tubishvat']],['Langue au lancement',['lang_he','lang_fr','lang_en']],['Questions prêtes chargées',['bank_1','bank_2','bank_3','bank_4','bank_5','bank_6','bank_p1','bank_p2','bank_p3','bank_p4','bank_p5','bank_p6','bank_t1','bank_t2','bank_t3','bank_t4','bank_t5','bank_t6']]];
 const bl=k=>k.startsWith('bank_p')?'🎭 Pourim niveau '+k.slice(6):k.startsWith('bank_t')?'🌳 Tou Bichvat niveau '+k.slice(6):'🕎 Hanouka niveau '+k.slice(5);
 async function load(key){const r=await fetch('/api/stats?key='+encodeURIComponent(key));if(r.status===401){err.textContent='Mot de passe incorrect';return}const j=await r.json();if(j.error){err.textContent='Erreur : '+j.error;return}
  err.textContent='';try{sessionStorage.setItem('sk',key)}catch(e){}

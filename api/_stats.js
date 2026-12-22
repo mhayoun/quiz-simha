@@ -15,7 +15,7 @@ async function redis(cmds) {
   const r = await fetch(URL_() + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + TOK(), 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
   return r.json();
 }
-const EVENTS = ['visit', 'start', 'finish', 'paywall', 'paid',
+const EVENTS = ['visit', 'start', 'finish', 'paywall', 'paid', 'install',
   'th_hanouka', 'th_bday', 'th_pourim', 'th_tubishvat',
   'lang_he', 'lang_fr', 'lang_en',
   'bank_1', 'bank_2', 'bank_3', 'bank_4', 'bank_5', 'bank_6', 'bank_p1', 'bank_p2', 'bank_p3', 'bank_p4', 'bank_p5', 'bank_p6', 'bank_t1', 'bank_t2', 'bank_t3', 'bank_t4', 'bank_t5', 'bank_t6'];
