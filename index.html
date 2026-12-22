@@ -276,15 +276,18 @@ nav h1.logo{display:flex;align-items:center;gap:6px;margin:0;margin-inline-end:a
 .logo .ldz{display:inline-block;width:1.25em;height:2.3em;flex:none;margin-top:-.25em}
 .logo .ldz svg{width:100%;height:100%;overflow:visible}
 .nbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-@media (min-width:900px){
+@media (min-width:1180px){
   nav{flex-wrap:nowrap;gap:12px;padding:10px max(2vw,14px)}
   .nbtns{flex-wrap:nowrap;gap:6px}
-  .nbtns button{min-height:40px;padding:0 12px;font-size:15px;border-radius:12px;white-space:nowrap}
+  .nbtns button{min-height:40px;padding:0 12px;font-size:15px;border-radius:12px;white-space:nowrap;flex:none}
+  nav h1.logo,.nbtns .vol{flex:none}
+  .nbtns #fs,.nbtns #instBtn{font-size:0;min-width:40px;padding:0}
+  .nbtns #fs::before{content:'⛶';font-size:18px}.nbtns #instBtn::before{content:'📲';font-size:18px}
   .nbtns #msgBtn,.nbtns #help{min-width:40px!important;font-size:18px!important}
   .nbtns .vol{min-height:40px;padding:0 8px 0 2px}.nbtns .vol .ctl{min-height:36px;min-width:36px;font-size:17px}
   .nbtns .vol input{width:clamp(56px,6vw,100px)}
 }
-@media (max-width:899px){
+@media (max-width:1179px){
   nav{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;position:relative}
   nav h1.logo{font-size:28px;margin:0;margin-inline-end:auto}
   #burger{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0;font-size:26px}
@@ -295,7 +298,7 @@ nav h1.logo{display:flex;align-items:center;gap:6px;margin:0;margin-inline-end:a
   .nbtns #msgBtn,.nbtns #help{width:100%!important;font-size:17px!important}
   .nbtns #msgBtn::after,.nbtns #help::after{content:' ' attr(data-ml);font-size:17px}
 }
-@media (min-width:900px){#burger{display:none}}
+@media (min-width:1180px){#burger{display:none}}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -522,7 +525,7 @@ function applyLang(){T=thT(L[st.lang]);
   {const w=(T.title||'Simha QUIZ').replace(/\s*QUIZ\s*/,'');const lt=$('logoTxt');if(lt){lt.innerHTML=`<span>${w}</span><b>QUIZ</b>`;$('logo').setAttribute('aria-label',T.title)}$('msgBtn').dataset.ml={he:'צור קשר',fr:'Contact',en:'Contact'}[st.lang]||'Contact';$('help').dataset.ml={he:'עזרה',fr:'Aide',en:'Help'}[st.lang]||'Help';const dz=$('logoDz');if(dz&&!dz.firstChild&&typeof dancer==='function')dz.innerHTML=dancer(0)}if($('payInfo'))payUI();
   $('bankLv').value=bankTheme(st.bank)===st.theme?String(st.bank):'';
   $('lang').textContent=T.other;
-  $('msgBtn').title=T.mgT;$('help').title='?';
+  $('msgBtn').title=T.mgT;$('fs').title=T.fs.replace(/^\S+\s/,'');$('instBtn').title=T.inst.replace(/^\S+\s/,'');$('help').title='?';
   $('timer').innerHTML=TIMES.map(v=>`<option value="${v}">${!v?T.noTimer:v<60?v+' '+T.sec:Math.floor(v/60)+':'+String(v%60).padStart(2,'0')+' '+T.min}</option>`).join('');
   $('timer').value=String(st.timer);
 }
